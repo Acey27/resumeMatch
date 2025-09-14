@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-globe me-2"></i>Real Job Postings
+                </h2>
+                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Mock Jobs
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Form -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" action="{{ url_for('real_jobs') }}" id="searchForm">
+                        <div class="row">
+                            <div class="col-md-5">
+                                <label class="form-label">Job Search Query</label>
+                                <input type="text" class="form-control" name="query" id="queryInput"
+                                       value="{{ query }}" placeholder="e.g., Python Developer">
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label">Location</label>
+                                <input type="text" class="form-control" name="location" id="locationInput"
+                                       value="{{ location }}" placeholder="e.g., Philippines, New York, NY">
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100" id="searchBtn">
+                                    <i class="fas fa-search me-2"></i>Search
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Results -->
+    <div class="row">
+        {% if jobs %}
+            {% for job in jobs %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title">{{ job.title }}</h5>
+                            <span class="badge bg-primary">{{ job.source }}</span>
+                        </div>
+                        <h6 class="card-subtitle mb-2 text-muted">{{ job.company }}</h6>
+                        
+                        <p class="card-text">
+                            <i class="fas fa-map-marker-alt me-2 text-muted"></i>{{ job.location }}<br>
+                            <i class="fas fa-clock me-2 text-muted"></i>{{ job.type }}<br>
+                            <i class="fas fa-user-tie me-2 text-muted"></i>{{ job.experience_level }}<br>
+                            <i class="fas fa-dollar-sign me-2 text-muted"></i>{{ job.salary_range }}
+                        </p>
+                        
+                        <!-- Skills Preview -->
+                        <div class="mb-3">
+                            <small class="text-muted">Required Skills:</small><br>
+                            {% if job.skills_required %}
+                                {% for skill in job.skills_required[:4] %}
+                                    <span class="badge bg-light text-dark me-1 mb-1">{{ skill }}</span>
+                                {% endfor %}
+                                {% if job.skills_required|length > 4 %}
+                                    <span class="badge bg-secondary">+{{ job.skills_required|length - 4 }} more</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted">Not specified</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Description Preview -->
+                        <div class="mb-3">
+                            <small class="text-muted">Description:</small>
+                            <p class="small">
+                                {% if job.description|length > 150 %}
+                                    {{ job.description[:150] }}...
+                                {% else %}
+                                    {{ job.description }}
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="card-footer text-muted d-flex justify-content-between align-items-center">
+                        <small>
+                            <i class="fas fa-calendar-alt me-1"></i>
+                            {{ job.posted_date[:10] if job.posted_date else 'Recently' }}
+                        </small>
+                        <!-- Use this job for matching -->
+                        <form action="{{ url_for('upload_file') }}" method="post" enctype="multipart/form-data" class="d-inline">
+                            <input type="hidden" name="job_title" value="{{ job.title }}">
+                            <input type="hidden" name="job_company" value="{{ job.company }}">
+                            <input type="hidden" name="job_location" value="{{ job.location }}">
+                            <input type="hidden" name="job_description" value="{{ job.description }}">
+                            <input type="hidden" name="job_experience_level" value="{{ job.experience_level }}">
+                            <input type="hidden" name="job_source" value="{{ job.source }}">
+                            <input type="hidden" name="job_id_real" value="{{ job.id }}">
+                            <input type="file" name="resume" accept=".pdf,.docx,.doc,.txt" 
+                                   class="form-control form-control-sm mb-2" required>
+                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                Match Resume
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <h4><i class="fas fa-info-circle me-2"></i>No Jobs Found</h4>
+                    <p>Try adjusting your search terms or check your API configuration.</p>
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        Use Mock Jobs Instead
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.getElementById('searchForm').addEventListener('submit', function() {
+    const btn = document.getElementById('searchBtn');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Searching...';
+    btn.disabled = true;
+});
+
+// Auto-submit form when location changes (after 1 second delay)
+let searchTimeout;
+document.getElementById('locationInput').addEventListener('input', function() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+        document.getElementById('searchForm').submit();
+    }, 1000);
+});
+</script>
+{% endblock %}
