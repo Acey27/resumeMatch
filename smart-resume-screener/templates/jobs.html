@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="fas fa-briefcase me-2"></i>Available Job Postings
+            </h2>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for job in jobs %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ job.title }}</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">{{ job.company }}</h6>
+                    
+                    <p class="card-text">
+                        <i class="fas fa-map-marker-alt me-2 text-muted"></i>{{ job.location }}<br>
+                        <i class="fas fa-clock me-2 text-muted"></i>{{ job.type }}<br>
+                        <i class="fas fa-user-tie me-2 text-muted"></i>{{ job.experience_level }}<br>
+                        <i class="fas fa-dollar-sign me-2 text-muted"></i>{{ job.salary_range }}
+                    </p>
+                    
+                    <!-- Skills Preview -->
+                    <div class="mb-2">
+                        <small class="text-muted">Key Skills:</small><br>
+                        {% for skill in job.skills_required[:3] %}
+                            <span class="badge bg-light text-dark me-1">{{ skill }}</span>
+                        {% endfor %}
+                        {% if job.skills_required|length > 3 %}
+                            <span class="badge bg-secondary">+{{ job.skills_required|length - 3 }} more</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer text-muted">
+                    <small><i class="fas fa-calendar-alt me-1"></i>Posted: {{ job.posted_date }}</small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Call to Action -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Ready to find your perfect match?</h5>
+                    <p class="card-text">Upload your resume and see how you match against these opportunities.</p>
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        <i class="fas fa-upload me-2"></i>Upload Resume
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
